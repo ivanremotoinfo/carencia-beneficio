@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carência de Benefícios | SuporteADV</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0d0d0d; color: #e0e0e0; padding: 24px 16px; }
+  .container { max-width: 750px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid #222; }
+  h1 { font-size: 1.5rem; color: #008080; margin-bottom: 6px; }
+  .subtitle { font-size: 0.88rem; color: #888; line-height: 1.5; }
+  .brand { font-size: 0.78rem; margin-top: 8px; color: #555; }
+  .brand span.s { color: #8B00FF; font-weight: 700; }
+  .brand span.a { color: #008080; font-weight: 700; }
+
+  .card { background: #111; border-radius: 10px; border: 1px solid #222; border-left: 3px solid #8B00FF; padding: 20px 22px; margin-bottom: 14px; }
+  .card-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #008080; font-weight: 700; margin-bottom: 16px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+  .field.full { grid-column: 1 / -1; }
+  .field label { display: block; font-size: 0.78rem; color: #888; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .field input, .field select {
+    width: 100%; padding: 9px 11px; border: 1.5px solid #333; border-radius: 6px;
+    font-size: 0.95rem; color: #fff; background: #1a1a1a; transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: #008080; box-shadow: 0 0 0 2px rgba(0,128,128,0.2); }
+  .field select option { background: #1a1a1a; }
+
+  .info-box { background: #0d1a1a; border: 1px solid #1a3a3a; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.82rem; color: #666; line-height: 1.6; }
+  .info-box b { color: #008080; }
+
+  button.calcular { background: #008080; color: #fff; border: none; padding: 10px 26px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.07em; cursor: pointer; transition: background 0.18s; text-transform: uppercase; }
+  button.calcular:hover { background: #006666; box-shadow: 0 0 10px rgba(0,128,128,0.4); }
+
+  /* Resultado */
+  .resultado { background: #0a1a0a; border: 1px solid #1a4a1a; border-radius: 10px; padding: 20px 22px; margin-top: 14px; display: none; }
+  .resultado.visible { display: block; }
+  .resultado-titulo { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #008080; font-weight: 700; margin-bottom: 16px; }
+
+  .status-box { text-align: center; padding: 20px; background: #111; border-radius: 10px; border: 1px solid #1a1a1a; margin-bottom: 16px; }
+  .status-icone { font-size: 2.5rem; margin-bottom: 8px; }
+  .status-txt { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+  .status-txt.ok { color: #00ff00; }
+  .status-txt.nao { color: #ff4444; }
+  .status-txt.parcial { color: #ffaa00; }
+  .status-sub { font-size: 0.82rem; color: #666; }
+
+  /* Barra de progresso */
+  .prog-wrap { margin-bottom: 16px; }
+  .prog-wrap label { display: block; font-size: 0.72rem; color: #555; text-transform: uppercase; margin-bottom: 6px; }
+  .prog-bg { background: #1a1a1a; border-radius: 6px; height: 20px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; font-size: 0.68rem; font-weight: 700; color: #fff; transition: width 0.5s; }
+
+  .res-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 520px) { .res-grid { grid-template-columns: 1fr 1fr; } }
+  .res-item label { display: block; font-size: 0.72rem; color: #555; text-transform: uppercase; margin-bottom: 4px; }
+  .res-item .valor { font-size: 1rem; font-weight: 700; color: #ccc; font-family: 'Courier New', monospace; }
+  .res-item .valor.teal { color: #008080; }
+  .res-item .valor.verde { color: #00ff00; }
+  .res-item .valor.alerta { color: #ff4444; }
+  .res-item .valor.sec { color: #555; font-size: 0.9rem; }
+
+  .divider { border: none; border-top: 1px solid #1a3a1a; margin: 14px 0; }
+
+  /* Tabela completa */
+  .tabela-ref { margin-top: 14px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 520px; }
+  th { text-align: left; color: #555; padding: 6px 8px; border-bottom: 1px solid #222; font-size: 0.72rem; text-transform: uppercase; }
+  td { color: #999; padding: 7px 8px; border-bottom: 1px solid #1a1a1a; }
+  tr:hover td { background: #151515; }
+  td.dest { color: #00ff00; font-weight: 700; font-family: 'Courier New', monospace; }
+  td.isento { color: #00ff00; font-weight: 700; }
+  td.cumpriu { background: #0a1a0a; }
+  td.cumpriu-txt { color: #00ff00; font-weight: 700; }
+  td.nao-cumpriu { background: #1a0a0a; }
+  td.nao-cumpriu-txt { color: #ff4444; font-weight: 700; }
+  tr.selecionado td { background: #0a1a0a; }
+  tr.selecionado td:first-child { color: #008080; font-weight: 700; }
+
+  /* Cards benefícios */
+  .benef-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; margin-bottom: 14px; }
+  @media (max-width: 520px) { .benef-grid { grid-template-columns: 1fr; } }
+  .benef-card { background: #111; border-radius: 8px; border: 1px solid #1a1a1a; border-left: 3px solid #333; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
+  .benef-card.ok { border-left-color: #00ff00; }
+  .benef-card.nao { border-left-color: #ff4444; }
+  .benef-card.isento { border-left-color: #008080; }
+  .benef-card .bc-nome { font-size: 0.85rem; font-weight: 700; color: #ccc; }
+  .benef-card .bc-det { font-size: 0.72rem; color: #555; margin-top: 2px; }
+  .benef-card .bc-status { font-size: 0.82rem; font-weight: 700; }
+  .benef-card.ok .bc-status { color: #00ff00; }
+  .benef-card.nao .bc-status { color: #ff4444; }
+  .benef-card.isento .bc-status { color: #008080; }
+
+  .erro { background: #1a0a0a; border: 1px solid #4a1a1a; border-radius: 8px; padding: 14px 16px; color: #ff6666; font-size: 0.88rem; margin-top: 14px; display: none; }
+  .erro.visible { display: block; }
+  .aviso { font-size: 0.72rem; color: #444; margin-top: 12px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Carência de Benefícios INSS</h1>
+    <p class="subtitle">Verifique se o segurado cumpriu a carência para cada benefício previdenciário. Base: Lei 8.213/91, arts. 24-26.</p>
+    <p class="brand"><span class="s">suporte</span><span class="a">ADV</span>.br — Ferramentas para Advogados</p>
+  </div>
+
+  <div class="card">
+    <div class="info-box">
+      <b>O que é carência?</b> Número mínimo de contribuições mensais necessárias para ter direito ao benefício (Lei 8.213/91, art. 24). Alguns benefícios são independentes de carência (acidente de trabalho, salário-família etc.). Cada mês com contribuição = 1 mês de carência, independente do valor.
+    </div>
+
+    <div class="card-label">Dados do Segurado</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Contribuições pagas até hoje</label>
+        <input type="number" id="contribuicoes" placeholder="Ex: 60" min="0" max="600">
+      </div>
+      <div class="field">
+        <label>Categoria</label>
+        <select id="categoria">
+          <option value="empregado">Empregado / CLT</option>
+          <option value="autonomo">Autônomo / Contrib. Individual</option>
+          <option value="rural">Trabalhador Rural / Segurado Especial</option>
+          <option value="domestico">Empregado Doméstico</option>
+          <option value="facultativo">Contribuinte Facultativo</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Data da primeira contribuição</label>
+        <input type="date" id="primeiraContrib">
+      </div>
+      <div class="field">
+        <label>Data de referência (hoje ou evento)</label>
+        <input type="date" id="dataRef">
+      </div>
+      <div class="field full">
+        <label>Benefício de interesse</label>
+        <select id="beneficioFoco">
+          <option value="todos">Verificar todos</option>
+          <option value="apos_idade">Aposentadoria por Idade</option>
+          <option value="apos_prog">Aposentadoria Programada</option>
+          <option value="apos_invalid">Aposentadoria por Invalidez</option>
+          <option value="auxilio_doenca">Auxílio por Incapacidade Temporária</option>
+          <option value="salario_mat">Salário-Maternidade</option>
+          <option value="pensao_morte">Pensão por Morte</option>
+          <option value="auxilio_rec">Auxílio Reclusão</option>
+        </select>
+      </div>
+    </div>
+    <button class="calcular" onclick="calcular()">VERIFICAR CARÊNCIA</button>
+  </div>
+
+  <div class="erro" id="erro"></div>
+
+  <div class="resultado" id="resultado">
+    <div class="resultado-titulo" id="res-titulo">Análise de Carência</div>
+
+    <div class="status-box">
+      <div class="status-icone" id="res-icone">—</div>
+      <div class="status-txt" id="res-status">—</div>
+      <div class="status-sub" id="res-sub">—</div>
+    </div>
+
+    <div class="prog-wrap">
+      <label id="prog-label">Carência cumprida</label>
+      <div class="prog-bg"><div class="prog-fill" id="prog-fill">—</div></div>
+    </div>
+
+    <div class="res-grid">
+      <div class="res-item"><label>Contribuições</label><div class="valor teal" id="res-contrib">—</div></div>
+      <div class="res-item"><label>Benefícios liberados</label><div class="valor verde" id="res-liberados">—</div></div>
+      <div class="res-item"><label>Benefícios isentos</label><div class="valor sec" id="res-isentos">—</div></div>
+    </div>
+
+    <hr class="divider">
+    <div class="resultado-titulo">Status por Benefício</div>
+    <div class="benef-grid" id="benef-grid"></div>
+
+    <details style="margin-top:14px">
+      <summary style="cursor:pointer;color:#555;font-size:0.78rem;margin-bottom:8px">Ver tabela completa de carências (Lei 8.213/91)</summary>
+      <div class="tabela-ref"><table>
+        <thead><tr><th>Benefício</th><th>Carência (meses)</th><th>Sua situação</th><th>Falta</th><th>Base legal</th></tr></thead>
+        <tbody id="tabela-carencia"></tbody>
+      </table></div>
+    </details>
+
+    <p class="aviso">⚠️ A carência é contada em contribuições mensais, não em tempo de serviço. Períodos de afastamento (acidente, doença) podem ser computados dependendo do benefício. Para trabalhadores rurais, a carência pode ser cumprida com trabalho rural comprovado (sem contribuição). Consulte um advogado previdencialista.</p>
+  </div>
+
+  <!-- Tabela de referência estática -->
+  <div class="card" style="margin-top:14px">
+    <div class="card-label">Referência Rápida — Carências Lei 8.213/91</div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Benefício</th><th>Carência</th><th>Isento de carência?</th></tr></thead>
+      <tbody>
+        <tr><td>Aposentadoria por Idade</td><td class="dest">180 meses</td><td style="color:#555">Não</td></tr>
+        <tr><td>Aposentadoria Programada</td><td class="dest">180 meses</td><td style="color:#555">Não</td></tr>
+        <tr><td>Aposentadoria por Invalidez</td><td class="dest">12 meses</td><td style="color:#00ff00">Sim — acidente/doença grave</td></tr>
+        <tr><td>Auxílio por Incapacidade Temp.</td><td class="dest">12 meses</td><td style="color:#00ff00">Sim — acidente de trabalho/doença</td></tr>
+        <tr><td>Salário-Maternidade (empregada)</td><td class="dest">10 meses</td><td style="color:#00ff00">Sim — empregada CLT/doméstica</td></tr>
+        <tr><td>Salário-Maternidade (rural)</td><td class="dest">10 meses</td><td style="color:#555">Não</td></tr>
+        <tr><td>Pensão por Morte</td><td class="dest">Isento</td><td style="color:#00ff00">Sim — sem carência</td></tr>
+        <tr><td>Auxílio Reclusão</td><td class="dest">24 meses</td><td style="color:#555">Não</td></tr>
+        <tr><td>Salário-Família</td><td class="dest">Isento</td><td style="color:#00ff00">Sim — sem carência</td></tr>
+        <tr><td>Reabilitação Profissional</td><td class="dest">Isento</td><td style="color:#00ff00">Sim — sem carência</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+</div>
+
+<script>
+const beneficios = [
+  { id:'apos_idade',   nome:'Aposentadoria por Idade',        carencia:180, base:'Lei 8.213/91, art. 25, II', isencao:'Não', isento:false },
+  { id:'apos_prog',    nome:'Aposentadoria Programada',       carencia:180, base:'Lei 8.213/91, art. 25, II', isencao:'Não', isento:false },
+  { id:'apos_invalid', nome:'Aposentadoria por Invalidez',    carencia:12,  base:'Lei 8.213/91, art. 25, I',  isencao:'Acidente ou doença profissional', isento:false, isencaoCondicional:true },
+  { id:'auxilio_doenca',nome:'Auxílio por Incapacidade Temp.',carencia:12,  base:'Lei 8.213/91, art. 25, I',  isencao:'Acidente de trabalho / doença', isento:false, isencaoCondicional:true },
+  { id:'salario_mat',  nome:'Salário-Maternidade',            carencia:10,  base:'Lei 8.213/91, art. 25, III',isencao:'Empregada CLT/doméstica: isenta', isento:false, isencaoCondicional:true },
+  { id:'pensao_morte', nome:'Pensão por Morte',               carencia:0,   base:'Lei 8.213/91, art. 26, I',  isencao:'Isento — sem carência', isento:true },
+  { id:'auxilio_rec',  nome:'Auxílio Reclusão',               carencia:24,  base:'Lei 8.213/91, art. 25',     isencao:'Não', isento:false },
+  { id:'sal_familia',  nome:'Salário-Família',                carencia:0,   base:'Lei 8.213/91, art. 26, II', isencao:'Isento — sem carência', isento:true },
+  { id:'reabilitacao', nome:'Reabilitação Profissional',      carencia:0,   base:'Lei 8.213/91, art. 26, III',isencao:'Isento — sem carência', isento:true },
+];
+
+function fmtMoeda(v) { return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+
+function showErro(msg) {
+  document.getElementById('erro').textContent = msg;
+  document.getElementById('erro').classList.add('visible');
+  document.getElementById('resultado').classList.remove('visible');
+}
+function hideErro() { document.getElementById('erro').classList.remove('visible'); }
+
+function calcular() {
+  hideErro();
+  const contribuicoes = parseInt(document.getElementById('contribuicoes').value);
+  if (!contribuicoes || contribuicoes < 0) return showErro('Informe o número de contribuições pagas.');
+
+  const categoria = document.getElementById('categoria').value;
+  const beneficioFoco = document.getElementById('beneficioFoco').value;
+  const primeiraStr = document.getElementById('primeiraContrib').value;
+  const dataRefStr = document.getElementById('dataRef').value;
+
+  // Calcular meses desde a primeira contribuição
+  let mesesDesde = contribuicoes;
+  if (primeiraStr && dataRefStr) {
+    const ini = new Date(primeiraStr+'T12:00:00');
+    const ref = new Date(dataRefStr+'T12:00:00');
+    mesesDesde = Math.floor((ref - ini) / (30.44 * 24 * 3600 * 1000));
+  }
+
+  const foco = beneficios.find(b => b.id === beneficioFoco);
+  const beneficiosAnalise = beneficioFoco === 'todos' ? beneficios : (foco ? [foco] : beneficios);
+
+  let liberados = 0, isentos = 0, totalBenef = beneficiosAnalise.length;
+
+  beneficiosAnalise.forEach(b => {
+    if (b.isento) isentos++;
+    else if (contribuicoes >= b.carencia) liberados++;
+  });
+
+  // Status principal
+  let icone, statusTxt, statusCls, subTxt;
+  if (beneficioFoco !== 'todos' && foco) {
+    const ok = foco.isento || contribuicoes >= foco.carencia;
+    icone = ok ? '✅' : '❌';
+    statusTxt = ok ? `Carência cumprida para ${foco.nome}` : `Carência não cumprida para ${foco.nome}`;
+    statusCls = ok ? 'ok' : 'nao';
+    subTxt = ok
+      ? `${contribuicoes} contribuições ≥ ${foco.carencia} exigidas`
+      : `Faltam ${foco.carencia - contribuicoes} contribuições (${Math.ceil((foco.carencia - contribuicoes)/12)} anos)`;
+  } else {
+    const totalOk = liberados + isentos;
+    icone = totalOk === totalBenef ? '✅' : totalOk > 0 ? '⚠️' : '❌';
+    statusTxt = `${totalOk} de ${totalBenef} benefícios disponíveis`;
+    statusCls = totalOk === totalBenef ? 'ok' : totalOk > 0 ? 'parcial' : 'nao';
+    subTxt = `${liberados} pela carência + ${isentos} isentos de carência`;
+  }
+
+  document.getElementById('res-titulo').textContent = 'Análise de Carência — ' + (beneficioFoco === 'todos' ? 'Todos os benefícios' : foco?.nome || '');
+  document.getElementById('res-icone').textContent = icone;
+  document.getElementById('res-status').textContent = statusTxt;
+  document.getElementById('res-status').className = `status-txt ${statusCls}`;
+  document.getElementById('res-sub').textContent = subTxt;
+  document.getElementById('res-contrib').textContent = contribuicoes + ' meses';
+  document.getElementById('res-liberados').textContent = liberados;
+  document.getElementById('res-isentos').textContent = isentos;
+
+  // Barra de progresso — baseada na maior carência relevante
+  const maiorCarencia = Math.max(...beneficiosAnalise.filter(b => !b.isento).map(b => b.carencia), 1);
+  const progresso = Math.min(100, (contribuicoes / maiorCarencia) * 100);
+  const fill = document.getElementById('prog-fill');
+  fill.style.width = progresso.toFixed(1) + '%';
+  fill.style.background = progresso >= 100 ? '#00ff00' : progresso >= 60 ? '#ffaa00' : '#008080';
+  fill.textContent = progresso.toFixed(0) + '%';
+  document.getElementById('prog-label').textContent = `Progresso: ${contribuicoes}/${maiorCarencia} contribuições`;
+
+  // Cards por benefício
+  const grid = document.getElementById('benef-grid');
+  grid.innerHTML = '';
+  beneficiosAnalise.forEach(b => {
+    const ok = b.isento || contribuicoes >= b.carencia;
+    const cls = b.isento ? 'isento' : ok ? 'ok' : 'nao';
+    const falta = !b.isento && !ok ? `Faltam ${b.carencia - contribuicoes} meses` : '';
+    const card = document.createElement('div');
+    card.className = `benef-card ${cls}`;
+    card.innerHTML = `
+      <div>
+        <div class="bc-nome">${b.nome}</div>
+        <div class="bc-det">${b.isento ? b.isencao : `Carência: ${b.carencia} meses`}${falta ? ` | ${falta}` : ''}</div>
+      </div>
+      <div class="bc-status">${b.isento ? 'Isento' : ok ? '✅ Cumprida' : '❌ Falta'}</div>`;
+    grid.appendChild(card);
+  });
+
+  // Tabela detalhada
+  const tbody = document.getElementById('tabela-carencia');
+  tbody.innerHTML = '';
+  beneficiosAnalise.forEach(b => {
+    const ok = b.isento || contribuicoes >= b.carencia;
+    const falta = !b.isento && !ok ? b.carencia - contribuicoes : 0;
+    const tr = document.createElement('tr');
+    if (beneficioFoco !== 'todos' && b.id === beneficioFoco) tr.className = 'selecionado';
+    tr.innerHTML = `
+      <td style="color:#ccc">${b.nome}</td>
+      <td class="${b.isento ? 'isento' : 'dest'}">${b.isento ? 'Isento' : b.carencia + ' meses'}</td>
+      <td class="${ok ? 'cumpriu' : 'nao-cumpriu'}"><span class="${ok ? 'cumpriu-txt' : 'nao-cumpriu-txt'}">${ok ? '✅ Cumprida' : '❌ Pendente'}</span></td>
+      <td style="color:${falta > 0 ? '#ff4444' : '#555'}">${falta > 0 ? falta + ' meses' : '—'}</td>
+      <td style="color:#444;font-size:0.75rem">${b.base}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('resultado').classList.add('visible');
+}
+
+// Init
+const hoje = new Date();
+document.getElementById('dataRef').value = hoje.toISOString().split('T')[0];
+document.getElementById('primeiraContrib').value = new Date(hoje.getFullYear()-5, hoje.getMonth(), 1).toISOString().split('T')[0];
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { const f = document.activeElement; if (f && (f.tagName==='INPUT'||f.tagName==='SELECT')) calcular(); }
+});
+</script>
+</body>
+</html>
